@@ -35,6 +35,7 @@ COLORS = {
     "warning": "#F59E0B",
     "danger": "#EF4444",
     "text": "#F8FAFC",
+    "text_disabled_on_accent": "#E2E8F0",
     "muted": "#94A3B8",
     "border": "#334155",
 }

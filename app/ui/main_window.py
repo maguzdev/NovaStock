@@ -14,7 +14,7 @@ from app.config import (
 )
 from app.models.product import Product
 from app.services.product_service import ProductService
-from app.ui.components import MetricCard
+from app.ui.components import MetricCard, bind_disabled_cursor
 from app.ui.theme import configure_treeview_style, setup_theme
 
 
@@ -379,10 +379,13 @@ class MainWindow(ctk.CTk):
             height=32,
             fg_color=COLORS["primary"],
             hover_color=COLORS["primary_hover"],
+            text_color=COLORS["text"],
+            text_color_disabled=COLORS["text_disabled_on_accent"],
             state="disabled",
             command=self._on_edit,
         )
         self._btn_edit.grid(row=0, column=1, sticky="e", padx=(0, 8))
+        bind_disabled_cursor(self._btn_edit)
 
         self._btn_delete = ctk.CTkButton(
             header_frame,
@@ -391,10 +394,13 @@ class MainWindow(ctk.CTk):
             height=32,
             fg_color=COLORS["danger"],
             hover_color="#DC2626",
+            text_color=COLORS["text"],
+            text_color_disabled=COLORS["text_disabled_on_accent"],
             state="disabled",
             command=self._on_delete,
         )
         self._btn_delete.grid(row=0, column=2, sticky="e")
+        bind_disabled_cursor(self._btn_delete)
 
         tree_frame = ctk.CTkFrame(table_card, fg_color="transparent", height=260)
         tree_frame.grid(row=1, column=0, sticky="ew", padx=12, pady=(0, 12))

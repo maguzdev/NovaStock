@@ -5,6 +5,21 @@ import customtkinter as ctk
 from app.config import COLORS
 
 
+def bind_disabled_cursor(button: ctk.CTkButton) -> None:
+    """Muestra cursor de bloqueo al pasar el mouse sobre un botón deshabilitado."""
+
+    def on_enter(_event) -> None:
+        if button.cget("state") == "disabled":
+            button.configure(cursor="no")
+
+    def on_leave(_event) -> None:
+        if button.cget("state") == "disabled":
+            button.configure(cursor="arrow")
+
+    button.bind("<Enter>", on_enter, add="+")
+    button.bind("<Leave>", on_leave, add="+")
+
+
 class MetricCard(ctk.CTkFrame):
     """Tarjeta de métrica con título y valor numérico."""
 

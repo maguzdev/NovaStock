@@ -358,12 +358,28 @@ class MainWindow(ctk.CTk):
         table_card.grid(row=4, column=0, sticky="ew", padx=24, pady=(0, 20))
         table_card.grid_columnconfigure(0, weight=1)
 
+        header_frame = ctk.CTkFrame(table_card, fg_color="transparent")
+        header_frame.grid(row=0, column=0, sticky="ew", padx=16, pady=(14, 8))
+        header_frame.grid_columnconfigure(0, weight=1)
+
         ctk.CTkLabel(
-            table_card,
+            header_frame,
             text="Productos registrados",
             font=ctk.CTkFont(size=16, weight="bold"),
             text_color=COLORS["text"],
-        ).grid(row=0, column=0, sticky="w", padx=16, pady=(14, 8))
+        ).grid(row=0, column=0, sticky="w")
+
+        self._btn_delete = ctk.CTkButton(
+            header_frame,
+            text="Eliminar",
+            width=100,
+            height=32,
+            fg_color=COLORS["danger"],
+            hover_color="#DC2626",
+            state="disabled",
+            command=self._on_delete,
+        )
+        self._btn_delete.grid(row=0, column=1, sticky="e")
 
         tree_frame = ctk.CTkFrame(table_card, fg_color="transparent", height=260)
         tree_frame.grid(row=1, column=0, sticky="ew", padx=12, pady=(0, 12))
@@ -405,6 +421,63 @@ class MainWindow(ctk.CTk):
         self._tree.tag_configure("low_stock", foreground=COLORS["warning"])
         self._tree.tag_configure("inactive", foreground=COLORS["muted"])
         self._tree.tag_configure("active", foreground=COLORS["success"])
+
+        self._tree.bind("<<TreeviewSelect>>", self._on_tree_select)
+
+    def _on_tree_select(self, _event=None) -> None:
+        """Habilita o deshabilita el botón eliminar según la selección."""
+        if self._get_selected_product_id() is not None:
+            self._btn_delete.configure(state="normal")
+        else:
+            self._btn_delete.configure(state="disabled")
+
+    def _get_selected_product_id(self) -> int | None:
+        """Obtiene el ID del producto seleccionado en la tabla."""
+        selection = self._tree.selection()
+        if not selection:
+            return None
+        values = self._tree.item(selection[0], "values")
+        if not values:
+            return None
+        try:
+            return int(values[0])
+        except (TypeError, ValueError):
+            return None
+
+    def _get_selected_product_info(self) -> tuple[int, str, str] | None:
+        """Obtiene ID, código y nombre del producto seleccionado."""
+        selection = self._tree.selection()
+        if not selection:
+            return None
+        values = self._tree.item(selection[0], "values")
+        if not values or len(values) < 3:
+            return None
+        try:
+            return int(values[0]), str(values[1]), str(values[2])
+        except (TypeError, ValueError):
+            return None
+
+    def _on_delete(self) -> None:
+        """Elimina el producto seleccionado tras confirmación del usuario."""
+        selected = self._get_selected_product_info()
+        if selected is None:
+            messagebox.showerror("Error", "Selecciona un producto para eliminar.")
+            return
+
+        product_id, code, name = selected
+        if not messagebox.askyesno(
+            "Confirmar eliminación",
+            f"¿Eliminar el producto '{code} - {name}'?\n\nEsta acción no se puede deshacer.",
+        ):
+            return
+
+        success, msg = self._service.delete_product(product_id)
+        if success:
+            messagebox.showinfo("Éxito", msg)
+            self._btn_delete.configure(state="disabled")
+            self._load_products()
+        else:
+            messagebox.showerror("Error", msg)
 
     def _on_save(self) -> None:
         """Guarda un nuevo producto."""
@@ -469,6 +542,8 @@ class MainWindow(ctk.CTk):
         """Llena la tabla con la lista de productos."""
         for item in self._tree.get_children():
             self._tree.delete(item)
+
+        self._btn_delete.configure(state="disabled")
 
         for product in products:
             status = ProductService.get_product_status(product)

@@ -44,6 +44,25 @@ class ProductRepository:
             conn.commit()
             return cursor.lastrowid
 
+    def get_product_by_id(self, product_id: int) -> Product | None:
+        """Obtiene un producto por su ID o None si no existe."""
+        with get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                f"SELECT {SELECT_COLUMNS} FROM products WHERE id = ?",
+                (product_id,),
+            )
+            row = cursor.fetchone()
+        return Product.from_row(tuple(row)) if row else None
+
+    def delete_product(self, product_id: int) -> bool:
+        """Elimina un producto por su ID. Retorna True si se eliminó alguna fila."""
+        with get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("DELETE FROM products WHERE id = ?", (product_id,))
+            conn.commit()
+            return cursor.rowcount > 0
+
     def get_all_products(self) -> list[Product]:
         """Obtiene todos los productos ordenados por fecha de creación."""
         with get_connection() as conn:

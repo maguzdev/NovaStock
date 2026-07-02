@@ -95,7 +95,7 @@ class MainWindow(ctk.CTk):
         ).pack(side="bottom", padx=20, pady=20)
 
     def _build_main_content(self) -> None:
-        """Crea el área principal con header, métricas, formulario y tabla."""
+        """Crea el área principal con header, métricas, formulario, búsqueda y tabla."""
         main = ctk.CTkFrame(self, fg_color=COLORS["background"], corner_radius=0)
         main.grid(row=0, column=1, sticky="nsew", padx=(0, 0), pady=0)
         main.grid_columnconfigure(0, weight=1)
@@ -104,6 +104,7 @@ class MainWindow(ctk.CTk):
         self._build_header(main)
         self._build_metrics(main)
         self._build_form(main)
+        self._build_search(main)
         self._build_table(main)
 
     def _build_header(self, parent) -> None:
@@ -149,7 +150,7 @@ class MainWindow(ctk.CTk):
         self._metric_low.grid(row=0, column=2, sticky="ew", padx=(8, 0))
 
     def _build_form(self, parent) -> None:
-        """Crea el formulario de registro y botones de acción."""
+        """Crea el formulario de registro de productos."""
         form_card = ctk.CTkFrame(
             parent,
             fg_color=COLORS["card"],
@@ -197,23 +198,8 @@ class MainWindow(ctk.CTk):
         self._check_active.select()
         self._check_active.pack(anchor="w", pady=(4, 0))
 
-        # Buscador y botones
-        actions_frame = ctk.CTkFrame(form_card, fg_color="transparent")
-        actions_frame.grid(row=5, column=0, columnspan=2, sticky="ew", padx=16, pady=(8, 14))
-        actions_frame.grid_columnconfigure(0, weight=1)
-
-        self._entry_search = ctk.CTkEntry(
-            actions_frame,
-            placeholder_text="Buscar por código, nombre, categoría o proveedor...",
-            height=36,
-            fg_color=COLORS["surface"],
-            border_color=COLORS["border"],
-            text_color=COLORS["text"],
-        )
-        self._entry_search.grid(row=0, column=0, sticky="ew", padx=(0, 8))
-
-        btn_frame = ctk.CTkFrame(actions_frame, fg_color="transparent")
-        btn_frame.grid(row=0, column=1, sticky="e")
+        btn_frame = ctk.CTkFrame(form_card, fg_color="transparent")
+        btn_frame.grid(row=5, column=0, columnspan=2, sticky="e", padx=16, pady=(8, 14))
 
         ctk.CTkButton(
             btn_frame,
@@ -235,6 +221,52 @@ class MainWindow(ctk.CTk):
             border_width=1,
             border_color=COLORS["border"],
             command=self._on_clear,
+        ).pack(side="left")
+
+    def _build_search(self, parent) -> None:
+        """Crea la sección de búsqueda de productos."""
+        search_card = ctk.CTkFrame(
+            parent,
+            fg_color=COLORS["card"],
+            corner_radius=12,
+            border_width=1,
+            border_color=COLORS["border"],
+        )
+        search_card.grid(row=3, column=0, sticky="ew", padx=24, pady=(0, 12))
+        search_card.grid_columnconfigure(0, weight=1)
+
+        ctk.CTkLabel(
+            search_card,
+            text="Buscar productos",
+            font=ctk.CTkFont(size=16, weight="bold"),
+            text_color=COLORS["text"],
+        ).grid(row=0, column=0, sticky="w", padx=16, pady=(14, 10))
+
+        actions_frame = ctk.CTkFrame(search_card, fg_color="transparent")
+        actions_frame.grid(row=1, column=0, sticky="ew", padx=16, pady=(0, 14))
+        actions_frame.grid_columnconfigure(0, weight=1)
+
+        self._entry_search = ctk.CTkEntry(
+            actions_frame,
+            placeholder_text="Buscar por código, nombre, categoría o proveedor...",
+            height=36,
+            fg_color=COLORS["surface"],
+            border_color=COLORS["border"],
+            text_color=COLORS["text"],
+        )
+        self._entry_search.grid(row=0, column=0, sticky="ew", padx=(0, 8))
+
+        btn_frame = ctk.CTkFrame(actions_frame, fg_color="transparent")
+        btn_frame.grid(row=0, column=1, sticky="e")
+
+        ctk.CTkButton(
+            btn_frame,
+            text="Buscar",
+            width=90,
+            height=36,
+            fg_color=COLORS["success"],
+            hover_color="#0D9668",
+            command=self._on_search,
         ).pack(side="left", padx=(0, 6))
 
         ctk.CTkButton(
@@ -242,21 +274,11 @@ class MainWindow(ctk.CTk):
             text="Consultar todos",
             width=120,
             height=36,
-            fg_color=COLORS["success"],
-            hover_color="#0D9668",
-            command=self._on_load_all,
-        ).pack(side="left", padx=(0, 6))
-
-        ctk.CTkButton(
-            btn_frame,
-            text="Buscar",
-            width=90,
-            height=36,
             fg_color=COLORS["surface"],
             hover_color=COLORS["border"],
             border_width=1,
             border_color=COLORS["border"],
-            command=self._on_search,
+            command=self._on_load_all,
         ).pack(side="left")
 
     def _add_form_field(self, parent, label: str, row: int, col: int) -> ctk.CTkEntry:

@@ -138,6 +138,7 @@ El proyecto sigue una arquitectura simple por capas:
 
 ## Documentación adicional
 
+- `docs/arquitectura_paquetes.md` — guía de arquitectura: qué hace cada paquete y cómo se comunican las capas
 - `docs/proyecto_resumen.md` — resumen académico del proyecto para el informe APA
 - `docs/database_schema.sql` — esquema SQL de la tabla `products`
 

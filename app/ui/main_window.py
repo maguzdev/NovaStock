@@ -90,19 +90,16 @@ class MainWindow(ctk.CTk):
             justify="left",
         ).pack(padx=20, pady=(4, 24), anchor="w")
 
-        menu_items = ["Dashboard", "Productos", "Base de datos"]
-        for item in menu_items:
-            btn = ctk.CTkButton(
-                sidebar,
-                text=item,
-                anchor="w",
-                fg_color="transparent",
-                hover_color=COLORS["card"],
-                text_color=COLORS["text"],
-                font=ctk.CTkFont(size=14),
-                height=36,
-            )
-            btn.pack(fill="x", padx=12, pady=2)
+        ctk.CTkButton(
+            sidebar,
+            text="Productos",
+            anchor="w",
+            fg_color=COLORS["primary"],
+            hover_color=COLORS["primary_hover"],
+            text_color=COLORS["text"],
+            font=ctk.CTkFont(size=14),
+            height=36,
+        ).pack(fill="x", padx=12, pady=2)
 
         ctk.CTkLabel(
             sidebar,

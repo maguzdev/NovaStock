@@ -56,22 +56,31 @@ class MainWindow(ctk.CTk):
         sidebar.grid(row=0, column=0, sticky="nsew")
         sidebar.grid_propagate(False)
 
-        logo_frame = ctk.CTkFrame(sidebar, fg_color=COLORS["primary"], corner_radius=10, width=48, height=48)
-        logo_frame.pack(padx=20, pady=(24, 8))
+        brand_row = ctk.CTkFrame(sidebar, fg_color="transparent")
+        brand_row.pack(padx=20, pady=(24, 4), anchor="w")
+
+        logo_frame = ctk.CTkFrame(
+            brand_row,
+            fg_color=COLORS["primary"],
+            corner_radius=6,
+            width=28,
+            height=28,
+        )
+        logo_frame.pack(side="left")
         logo_frame.pack_propagate(False)
         ctk.CTkLabel(
             logo_frame,
             text="NS",
-            font=ctk.CTkFont(size=18, weight="bold"),
+            font=ctk.CTkFont(size=11, weight="bold"),
             text_color=COLORS["text"],
         ).place(relx=0.5, rely=0.5, anchor="center")
 
         ctk.CTkLabel(
-            sidebar,
+            brand_row,
             text="NovaStock",
             font=ctk.CTkFont(size=18, weight="bold"),
             text_color=COLORS["text"],
-        ).pack(padx=20, anchor="w")
+        ).pack(side="left", padx=(8, 0))
 
         ctk.CTkLabel(
             sidebar,
@@ -97,7 +106,7 @@ class MainWindow(ctk.CTk):
 
         ctk.CTkLabel(
             sidebar,
-            text="ACA Programación Avanzada",
+            text="ACA Programación Avanzada 2026©",
             font=ctk.CTkFont(size=11),
             text_color=COLORS["muted"],
         ).pack(side="bottom", padx=20, pady=20)

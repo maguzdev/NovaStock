@@ -11,6 +11,8 @@ DB_PATH = BASE_DIR / "data" / "novastock.db"
 # Dimensiones de la ventana principal
 WINDOW_WIDTH = 1180
 WINDOW_HEIGHT = 720
+MIN_WINDOW_WIDTH = 960
+MIN_WINDOW_HEIGHT = 500
 
 # Categorías disponibles para productos
 CATEGORIES = [

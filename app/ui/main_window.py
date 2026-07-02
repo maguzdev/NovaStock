@@ -4,7 +4,14 @@ from tkinter import messagebox, ttk
 
 import customtkinter as ctk
 
-from app.config import CATEGORIES, COLORS, WINDOW_HEIGHT, WINDOW_WIDTH
+from app.config import (
+    CATEGORIES,
+    COLORS,
+    MIN_WINDOW_HEIGHT,
+    MIN_WINDOW_WIDTH,
+    WINDOW_HEIGHT,
+    WINDOW_WIDTH,
+)
 from app.models.product import Product
 from app.services.product_service import ProductService
 from app.ui.components import MetricCard
@@ -23,7 +30,7 @@ class MainWindow(ctk.CTk):
 
         self.title("NovaStock")
         self.geometry(f"{WINDOW_WIDTH}x{WINDOW_HEIGHT}")
-        self.minsize(WINDOW_WIDTH, WINDOW_HEIGHT)
+        self.minsize(MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
         self.configure(fg_color=COLORS["background"])
 
         self._build_layout()
@@ -99,13 +106,22 @@ class MainWindow(ctk.CTk):
         main = ctk.CTkFrame(self, fg_color=COLORS["background"], corner_radius=0)
         main.grid(row=0, column=1, sticky="nsew", padx=(0, 0), pady=0)
         main.grid_columnconfigure(0, weight=1)
-        main.grid_rowconfigure(4, weight=1)
+        main.grid_rowconfigure(0, weight=1)
 
-        self._build_header(main)
-        self._build_metrics(main)
-        self._build_form(main)
-        self._build_search(main)
-        self._build_table(main)
+        scroll = ctk.CTkScrollableFrame(
+            main,
+            fg_color="transparent",
+            scrollbar_button_color=COLORS["border"],
+            scrollbar_button_hover_color=COLORS["muted"],
+        )
+        scroll.grid(row=0, column=0, sticky="nsew")
+        scroll.grid_columnconfigure(0, weight=1)
+
+        self._build_header(scroll)
+        self._build_metrics(scroll)
+        self._build_form(scroll)
+        self._build_search(scroll)
+        self._build_table(scroll)
 
     def _build_header(self, parent) -> None:
         """Crea el encabezado superior."""
@@ -339,9 +355,8 @@ class MainWindow(ctk.CTk):
             border_width=1,
             border_color=COLORS["border"],
         )
-        table_card.grid(row=4, column=0, sticky="nsew", padx=24, pady=(0, 20))
+        table_card.grid(row=4, column=0, sticky="ew", padx=24, pady=(0, 20))
         table_card.grid_columnconfigure(0, weight=1)
-        table_card.grid_rowconfigure(1, weight=1)
 
         ctk.CTkLabel(
             table_card,
@@ -350,8 +365,9 @@ class MainWindow(ctk.CTk):
             text_color=COLORS["text"],
         ).grid(row=0, column=0, sticky="w", padx=16, pady=(14, 8))
 
-        tree_frame = ctk.CTkFrame(table_card, fg_color="transparent")
-        tree_frame.grid(row=1, column=0, sticky="nsew", padx=12, pady=(0, 12))
+        tree_frame = ctk.CTkFrame(table_card, fg_color="transparent", height=260)
+        tree_frame.grid(row=1, column=0, sticky="ew", padx=12, pady=(0, 12))
+        tree_frame.grid_propagate(False)
         tree_frame.grid_columnconfigure(0, weight=1)
         tree_frame.grid_rowconfigure(0, weight=1)
 

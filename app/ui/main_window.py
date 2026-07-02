@@ -27,6 +27,7 @@ class MainWindow(ctk.CTk):
 
         self._service = ProductService()
         self._tree_style = configure_treeview_style()
+        self._editing_product_id: int | None = None
 
         self.title("NovaStock")
         self.geometry(f"{WINDOW_WIDTH}x{WINDOW_HEIGHT}")
@@ -177,12 +178,13 @@ class MainWindow(ctk.CTk):
         form_card.grid(row=2, column=0, sticky="ew", padx=24, pady=(0, 12))
         form_card.grid_columnconfigure((0, 1), weight=1)
 
-        ctk.CTkLabel(
+        self._form_title_label = ctk.CTkLabel(
             form_card,
             text="Registrar producto",
             font=ctk.CTkFont(size=16, weight="bold"),
             text_color=COLORS["text"],
-        ).grid(row=0, column=0, columnspan=2, sticky="w", padx=16, pady=(14, 10))
+        )
+        self._form_title_label.grid(row=0, column=0, columnspan=2, sticky="w", padx=16, pady=(14, 10))
 
         # Columna izquierda
         self._entry_code = self._add_form_field(form_card, "Código del producto", 1, 0)
@@ -217,7 +219,7 @@ class MainWindow(ctk.CTk):
         btn_frame = ctk.CTkFrame(form_card, fg_color="transparent")
         btn_frame.grid(row=5, column=0, columnspan=2, sticky="e", padx=16, pady=(8, 14))
 
-        ctk.CTkButton(
+        self._btn_save = ctk.CTkButton(
             btn_frame,
             text="Guardar producto",
             width=130,
@@ -225,7 +227,8 @@ class MainWindow(ctk.CTk):
             fg_color=COLORS["primary"],
             hover_color=COLORS["primary_hover"],
             command=self._on_save,
-        ).pack(side="left", padx=(0, 6))
+        )
+        self._btn_save.pack(side="left", padx=(0, 6))
 
         ctk.CTkButton(
             btn_frame,
@@ -369,6 +372,18 @@ class MainWindow(ctk.CTk):
             text_color=COLORS["text"],
         ).grid(row=0, column=0, sticky="w")
 
+        self._btn_edit = ctk.CTkButton(
+            header_frame,
+            text="Editar",
+            width=100,
+            height=32,
+            fg_color=COLORS["primary"],
+            hover_color=COLORS["primary_hover"],
+            state="disabled",
+            command=self._on_edit,
+        )
+        self._btn_edit.grid(row=0, column=1, sticky="e", padx=(0, 8))
+
         self._btn_delete = ctk.CTkButton(
             header_frame,
             text="Eliminar",
@@ -379,7 +394,7 @@ class MainWindow(ctk.CTk):
             state="disabled",
             command=self._on_delete,
         )
-        self._btn_delete.grid(row=0, column=1, sticky="e")
+        self._btn_delete.grid(row=0, column=2, sticky="e")
 
         tree_frame = ctk.CTkFrame(table_card, fg_color="transparent", height=260)
         tree_frame.grid(row=1, column=0, sticky="ew", padx=12, pady=(0, 12))
@@ -425,11 +440,11 @@ class MainWindow(ctk.CTk):
         self._tree.bind("<<TreeviewSelect>>", self._on_tree_select)
 
     def _on_tree_select(self, _event=None) -> None:
-        """Habilita o deshabilita el botón eliminar según la selección."""
-        if self._get_selected_product_id() is not None:
-            self._btn_delete.configure(state="normal")
-        else:
-            self._btn_delete.configure(state="disabled")
+        """Habilita o deshabilita los botones de acción según la selección."""
+        has_selection = self._get_selected_product_id() is not None
+        state = "normal" if has_selection else "disabled"
+        self._btn_edit.configure(state=state)
+        self._btn_delete.configure(state=state)
 
     def _get_selected_product_id(self) -> int | None:
         """Obtiene el ID del producto seleccionado en la tabla."""
@@ -457,6 +472,51 @@ class MainWindow(ctk.CTk):
         except (TypeError, ValueError):
             return None
 
+    def _on_edit(self) -> None:
+        """Carga el producto seleccionado en el formulario para editarlo."""
+        product_id = self._get_selected_product_id()
+        if product_id is None:
+            messagebox.showerror("Error", "Selecciona un producto para editar.")
+            return
+
+        product = self._service.get_product_by_id(product_id)
+        if product is None:
+            messagebox.showerror("Error", "El producto no existe o ya fue eliminado.")
+            return
+
+        self._editing_product_id = product_id
+        self._populate_form(product)
+        self._form_title_label.configure(text="Editar producto")
+        self._btn_save.configure(text="Actualizar producto")
+
+    def _populate_form(self, product: Product) -> None:
+        """Rellena el formulario con los datos de un producto."""
+        self._entry_code.delete(0, "end")
+        self._entry_code.insert(0, product.code)
+        self._entry_name.delete(0, "end")
+        self._entry_name.insert(0, product.name)
+        self._combo_category.set(
+            product.category if product.category in CATEGORIES else CATEGORIES[0]
+        )
+        self._entry_provider.delete(0, "end")
+        self._entry_provider.insert(0, product.provider or "")
+        self._entry_stock.delete(0, "end")
+        self._entry_stock.insert(0, str(product.stock))
+        self._entry_min_stock.delete(0, "end")
+        self._entry_min_stock.insert(0, str(product.min_stock))
+        self._entry_price.delete(0, "end")
+        self._entry_price.insert(0, str(product.price))
+        if product.is_active:
+            self._check_active.select()
+        else:
+            self._check_active.deselect()
+
+    def _exit_edit_mode(self) -> None:
+        """Sale del modo edición y restaura el formulario a creación."""
+        self._editing_product_id = None
+        self._form_title_label.configure(text="Registrar producto")
+        self._btn_save.configure(text="Guardar producto")
+
     def _on_delete(self) -> None:
         """Elimina el producto seleccionado tras confirmación del usuario."""
         selected = self._get_selected_product_info()
@@ -474,13 +534,14 @@ class MainWindow(ctk.CTk):
         success, msg = self._service.delete_product(product_id)
         if success:
             messagebox.showinfo("Éxito", msg)
+            self._btn_edit.configure(state="disabled")
             self._btn_delete.configure(state="disabled")
             self._load_products()
         else:
             messagebox.showerror("Error", msg)
 
     def _on_save(self) -> None:
-        """Guarda un nuevo producto."""
+        """Guarda un producto nuevo o actualiza uno existente."""
         product, parse_error = ProductService.parse_form_data(
             code=self._entry_code.get(),
             name=self._entry_name.get(),
@@ -496,7 +557,12 @@ class MainWindow(ctk.CTk):
             messagebox.showerror("Error de validación", parse_error)
             return
 
-        success, msg = self._service.register_product(product)
+        if self._editing_product_id is not None:
+            product.id = self._editing_product_id
+            success, msg = self._service.update_product(product)
+        else:
+            success, msg = self._service.register_product(product)
+
         if success:
             messagebox.showinfo("Éxito", msg)
             self._on_clear()
@@ -506,6 +572,7 @@ class MainWindow(ctk.CTk):
 
     def _on_clear(self) -> None:
         """Limpia todos los campos del formulario."""
+        self._exit_edit_mode()
         self._entry_code.delete(0, "end")
         self._entry_name.delete(0, "end")
         self._combo_category.set(CATEGORIES[0])
@@ -543,6 +610,7 @@ class MainWindow(ctk.CTk):
         for item in self._tree.get_children():
             self._tree.delete(item)
 
+        self._btn_edit.configure(state="disabled")
         self._btn_delete.configure(state="disabled")
 
         for product in products:

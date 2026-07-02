@@ -55,6 +55,32 @@ class ProductRepository:
             row = cursor.fetchone()
         return Product.from_row(tuple(row)) if row else None
 
+    def update_product(self, product: Product) -> bool:
+        """Actualiza un producto existente. Retorna True si se modificó alguna fila."""
+        with get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                """
+                UPDATE products
+                SET code = ?, name = ?, category = ?, provider = ?,
+                    stock = ?, min_stock = ?, price = ?, is_active = ?
+                WHERE id = ?
+                """,
+                (
+                    product.code.strip(),
+                    product.name.strip(),
+                    product.category.strip(),
+                    product.provider.strip() if product.provider else None,
+                    product.stock,
+                    product.min_stock,
+                    product.price,
+                    1 if product.is_active else 0,
+                    product.id,
+                ),
+            )
+            conn.commit()
+            return cursor.rowcount > 0
+
     def delete_product(self, product_id: int) -> bool:
         """Elimina un producto por su ID. Retorna True si se eliminó alguna fila."""
         with get_connection() as conn:

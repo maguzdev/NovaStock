@@ -34,6 +34,43 @@ class ProductService:
         except Exception:
             return False, "Ocurrió un error inesperado. Intenta de nuevo."
 
+    def get_product_by_id(self, product_id: int) -> Product | None:
+        """Obtiene un producto por su ID."""
+        try:
+            return self._repository.get_product_by_id(product_id)
+        except sqlite3.Error:
+            return None
+
+    def update_product(self, product: Product) -> tuple[bool, str]:
+        """
+        Valida y actualiza un producto existente en la base de datos.
+
+        Returns:
+            Tupla (exito, mensaje).
+        """
+        if not isinstance(product.id, int) or product.id <= 0:
+            return False, "Identificador de producto no válido."
+
+        try:
+            existing = self._repository.get_product_by_id(product.id)
+            if existing is None:
+                return False, "El producto no existe o ya fue eliminado."
+
+            is_valid, error_msg = validate_product(product)
+            if not is_valid:
+                return False, error_msg
+
+            updated = self._repository.update_product(product)
+            if updated:
+                return True, "Producto actualizado correctamente."
+            return False, "El producto no existe o ya fue eliminado."
+        except sqlite3.IntegrityError:
+            return False, "El código del producto ya existe. Usa un código diferente."
+        except sqlite3.Error:
+            return False, "Error de conexión con la base de datos. Intenta de nuevo."
+        except Exception:
+            return False, "Ocurrió un error inesperado. Intenta de nuevo."
+
     def delete_product(self, product_id: int) -> tuple[bool, str]:
         """
         Elimina un producto de la base de datos.
